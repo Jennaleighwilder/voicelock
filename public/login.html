@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · VoiceLock</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">VOICELOCK</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Sign up</a>
+      </nav>
+    </header>
+
+    <main class="auth-page">
+      <div class="auth-card card">
+        <h1>Log in</h1>
+        <p class="subhead">Access your VoiceLock account</p>
+
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <div id="formError" class="form-error"></div>
+          <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        </form>
+
+        <p class="auth-footer">
+          Don't have an account? <a href="signup.html">Sign up</a>
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      <p>Mirror Protocol™ US Copyright No. 1-14949237971</p>
+    </footer>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('formError');
+      const btn = e.target.querySelector('button[type="submit"]');
+
+      errorEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      try {
+        const res = await fetch(`${API}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorEl.textContent = data.error || 'Login failed';
+          btn.disabled = false;
+          btn.textContent = 'Log in';
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        let redirect = params.get('redirect') || 'dashboard.html';
+        if (redirect.startsWith('http') || redirect.includes('//')) redirect = 'dashboard.html';
+        window.location.href = redirect;
+      } catch (err) {
+        errorEl.textContent = 'Connection error. Try again.';
+        btn.disabled = false;
+        btn.textContent = 'Log in';
+      }
+    });
+  </script>
+</body>
+</html>

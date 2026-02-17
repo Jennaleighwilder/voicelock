@@ -1,0 +1,8 @@
+node_modules/
+voicelock.db
+voicelock.json
+audit.log
+.env
+.env.local
+*.log
+.DS_Store

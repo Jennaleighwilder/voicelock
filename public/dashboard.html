@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · VoiceLock</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">VOICELOCK</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="verify.html">Verify</a>
+        <span id="userEmail" class="nav-user"></span>
+        <a href="#" id="logoutBtn" class="nav-logout">Log out</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Protect an Asset</h1>
+      <p class="subhead">Register any file, transaction, or digital asset with a 33 Voices signature.</p>
+
+      <section class="register-form card">
+        <h2>Register New Asset</h2>
+        <div class="form-group">
+          <label for="assetName">Asset Name</label>
+          <input type="text" id="assetName" placeholder="e.g. Crypto Transaction #1234">
+        </div>
+        <div class="form-group">
+          <label for="assetData">Asset Data / Hash</label>
+          <textarea id="assetData" rows="4" placeholder="Paste file contents, transaction hash, or any data to sign..."></textarea>
+          <small>Leave empty to use a custom hash below</small>
+        </div>
+        <div class="form-group">
+          <label for="assetHash">Or: Custom Hash (SHA256)</label>
+          <input type="text" id="assetHash" placeholder="Optional: paste existing SHA256 hash">
+        </div>
+        <button id="registerBtn" class="btn btn-primary">Register & Sign</button>
+        <div id="registerResult" class="result-box"></div>
+      </section>
+
+      <section class="assets-list card">
+        <h2>Your Registered Assets</h2>
+        <div id="assetsList" class="assets-grid">
+          <span class="placeholder">Loading...</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Mirror Protocol™ US Copyright No. 1-14949237971</p>
+    </footer>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const API = window.location.origin;
+
+    (async function init() {
+      const user = await requireAuth('login.html');
+      if (!user) return;
+
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('logoutBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        logout();
+      });
+
+      loadAssets();
+    })();
+
+    async function registerAsset() {
+      const assetName = document.getElementById('assetName').value.trim() || 'Unnamed Asset';
+      const assetData = document.getElementById('assetData').value.trim();
+      const assetHash = document.getElementById('assetHash').value.trim();
+      const resultEl = document.getElementById('registerResult');
+
+      if (!assetData && !assetHash) {
+        resultEl.innerHTML = '<span class="error">Provide asset data or a hash.</span>';
+        return;
+      }
+
+      resultEl.innerHTML = '<span class="loading">⏳ Registering...</span>';
+
+      try {
+        const body = { assetName };
+        if (assetHash) body.assetHash = assetHash;
+        else if (assetData) body.assetData = assetData;
+
+        const res = await fetchWithAuth(`${API}/api/register`, {
+          method: 'POST',
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        if (res.status === 401) {
+          window.location.href = 'login.html?redirect=dashboard.html';
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+
+        resultEl.innerHTML = `
+          <div class="success">
+            <strong>✅ Asset registered</strong>
+            <p>ID: <code>${escapeHtml(data.id)}</code></p>
+            <p><a href="verify.html?id=${escapeHtml(data.id)}">Verify this asset →</a></p>
+          </div>
+        `;
+        document.getElementById('assetData').value = '';
+        document.getElementById('assetHash').value = '';
+        loadAssets();
+      } catch (err) {
+        resultEl.innerHTML = `<span class="error">${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    async function loadAssets() {
+      const listEl = document.getElementById('assetsList');
+      try {
+        const res = await fetchWithAuth(`${API}/api/assets`);
+        if (res.status === 401) {
+          window.location.href = 'login.html?redirect=dashboard.html';
+          return;
+        }
+        const data = await res.json();
+        if (!data.assets || data.assets.length === 0) {
+          listEl.innerHTML = '<span class="placeholder">No assets yet. Register one above.</span>';
+          return;
+        }
+        listEl.innerHTML = data.assets.map(a => `
+          <div class="asset-card">
+            <strong>${escapeHtml(a.asset_name)}</strong>
+            <code class="hash">${escapeHtml(a.asset_hash.slice(0, 16))}...</code>
+            <a href="verify.html?id=${escapeHtml(a.id)}" class="btn btn-small">Verify</a>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = `<span class="error">Failed to load: ${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.getElementById('registerBtn').addEventListener('click', registerAsset);
+  </script>
+</body>
+</html>

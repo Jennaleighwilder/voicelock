@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify · VoiceLock</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">VOICELOCK</a>
+      <nav id="mainNav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="verify.html">Verify</a>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Sign up</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Verify a Signature</h1>
+      <p class="subhead">Verify an asset by ID or challenge a claimed signature.</p>
+
+      <section class="verify-by-id card">
+        <h2>Verify by ID</h2>
+        <div class="form-group">
+          <label for="verifyId">Asset ID</label>
+          <input type="text" id="verifyId" placeholder="Paste asset ID from registration">
+        </div>
+        <button id="verifyByIdBtn" class="btn btn-primary">Verify</button>
+      </section>
+
+      <section class="challenge card">
+        <h2>Challenge a Signature</h2>
+        <p>Paste a claimed 33 Voices signature to verify authenticity.</p>
+        <div class="form-group">
+          <textarea id="claimedSignature" rows="10" placeholder="Paste full 33 Voices output here..."></textarea>
+        </div>
+        <button id="challengeBtn" class="btn btn-secondary">Challenge</button>
+      </section>
+
+      <div id="verifyResult" class="result-box"></div>
+    </main>
+
+    <footer>
+      <p>Mirror Protocol™ US Copyright No. 1-14949237971</p>
+    </footer>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const API = window.location.origin;
+
+    (async function updateNav() {
+      const user = await getCurrentUser();
+      const nav = document.getElementById('mainNav');
+      const esc = (t) => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+      if (user) {
+        nav.innerHTML = '<a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="verify.html">Verify</a><span class="nav-user">' + esc(user.email) + '</span><a href="#" id="verifyLogout">Log out</a>';
+        document.getElementById('verifyLogout').addEventListener('click', (e) => { e.preventDefault(); logout(); });
+      } else {
+        nav.innerHTML = '<a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="verify.html">Verify</a><a href="login.html">Log in</a><a href="signup.html">Sign up</a>';
+      }
+    })();
+    const params = new URLSearchParams(window.location.search);
+    const idFromUrl = params.get('id');
+
+    if (idFromUrl) {
+      document.getElementById('verifyId').value = idFromUrl;
+      verifyById();
+    }
+
+    async function verifyById() {
+      const id = document.getElementById('verifyId').value.trim();
+      const resultEl = document.getElementById('verifyResult');
+
+      if (!id) {
+        resultEl.innerHTML = '<span class="error">Enter an asset ID.</span>';
+        return;
+      }
+
+      resultEl.innerHTML = '<span class="loading">⏳ Verifying...</span>';
+
+      try {
+        const res = await fetch(`${API}/api/verify/${id}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          resultEl.innerHTML = `<span class="error">${data.error || 'Not found'}</span>`;
+          return;
+        }
+
+        const status = data.verified && data.match ? 'authentic' : 'tampered';
+        resultEl.innerHTML = `
+          <div class="verify-result ${status}">
+            <h3>${data.match ? '✅ Asset Authentic' : '❌ Signature Mismatch'}</h3>
+            <p><strong>${data.assetName}</strong></p>
+            <p>Hash: <code>${data.assetHash.slice(0, 24)}...</code></p>
+            <p>Registered: ${data.registered}</p>
+            <p>${data.message}</p>
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `<span class="error">${err.message}</span>`;
+      }
+    }
+
+    async function challenge() {
+      const claimed = document.getElementById('claimedSignature').value.trim();
+      const resultEl = document.getElementById('verifyResult');
+
+      if (!claimed) {
+        resultEl.innerHTML = '<span class="error">Paste a claimed signature first.</span>';
+        return;
+      }
+
+      resultEl.innerHTML = '<span class="loading">⏳ Challenging...</span>';
+
+      try {
+        const res = await fetch(`${API}/api/challenge`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ claimedSignature: claimed })
+        });
+
+        const data = await res.json();
+        const status = data.match ? 'authentic' : 'tampered';
+        resultEl.innerHTML = `
+          <div class="verify-result ${status}">
+            <h3>${data.match ? '✅ Signature Valid' : '❌ Signature Invalid'}</h3>
+            <p>Confidence: ${data.confidence}</p>
+            <p>${data.message}</p>
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `<span class="error">${err.message}</span>`;
+      }
+    }
+
+    document.getElementById('verifyByIdBtn').addEventListener('click', verifyById);
+    document.getElementById('challengeBtn').addEventListener('click', challenge);
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "voicelock",
+  "version": "1.0.0",
+  "description": "33 Voices Digital Signature - Cryptographic verification for crypto, security, and digital assets",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node tests/armour-test.js",
+    "test:armour": "node tests/armour-test.js",
+    "test:hardening": "node tests/hardening-suite.js",
+    "test:load": "node tests/load-test.js",
+    "test:full": "node tests/run-with-server.js"
+  },
+  "keywords": [
+    "mirror-protocol",
+    "33-voices",
+    "digital-signature",
+    "crypto",
+    "verification"
+  ],
+  "author": "Jennifer Leigh West · The Forgotten Code Research Institute",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "express-session": "^1.18.0",
+    "uuid": "^10.0.0"
+  }
+}

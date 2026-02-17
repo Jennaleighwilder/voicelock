@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up · VoiceLock</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">VOICELOCK</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Sign up</a>
+      </nav>
+    </header>
+
+    <main class="auth-page">
+      <div class="auth-card card">
+        <h1>Create account</h1>
+        <p class="subhead">Start protecting your digital assets with 33 Voices</p>
+
+        <form id="signupForm" class="auth-form">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="new-password" placeholder="••••••••">
+            <small>At least 8 characters, with letters and numbers</small>
+          </div>
+          <div class="form-group">
+            <label for="passwordConfirm">Confirm password</label>
+            <input type="password" id="passwordConfirm" name="passwordConfirm" required autocomplete="new-password" placeholder="••••••••">
+          </div>
+          <div id="formError" class="form-error"></div>
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+
+        <p class="auth-footer">
+          Already have an account? <a href="login.html">Log in</a>
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      <p>Mirror Protocol™ US Copyright No. 1-14949237971</p>
+    </footer>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const passwordConfirm = document.getElementById('passwordConfirm').value;
+      const errorEl = document.getElementById('formError');
+      const btn = e.target.querySelector('button[type="submit"]');
+
+      errorEl.textContent = '';
+
+      if (password !== passwordConfirm) {
+        errorEl.textContent = 'Passwords do not match';
+        return;
+      }
+
+      if (password.length < 8) {
+        errorEl.textContent = 'Password must be at least 8 characters';
+        return;
+      }
+
+      if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+        errorEl.textContent = 'Password must include letters and numbers';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const res = await fetch(`${API}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorEl.textContent = data.error || 'Signup failed';
+          btn.disabled = false;
+          btn.textContent = 'Create account';
+          return;
+        }
+
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        errorEl.textContent = 'Connection error. Try again.';
+        btn.disabled = false;
+        btn.textContent = 'Create account';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoiceLock | AI-Verified Digital Signatures Across 7 Platforms</title>
+  <meta name="description" content="100% tamper detection. 2x faster. Verified across Claude, ChatGPT, Gemini, Grok, Poe, Perplexity, DeepSeek.">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .landing-hero { padding: 120px 0 160px; text-align: center; }
+    .landing-badge { display: inline-flex; gap: 8px; padding: 8px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; font-size: 14px; margin-bottom: 32px; }
+    .landing-badge-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .landing-h1 { font-size: clamp(48px, 8vw, 92px); line-height: 1.1; margin-bottom: 24px; background: linear-gradient(135deg, #fff, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .landing-subtitle { font-size: clamp(18px, 3vw, 24px); color: rgba(255,255,255,0.8); max-width: 900px; margin: 0 auto 48px; }
+    .landing-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; padding: 80px 0; }
+    .landing-stat { text-align: center; padding: 40px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; transition: all 0.3s; }
+    .landing-stat:hover { transform: translateY(-8px); border-color: var(--accent); box-shadow: 0 20px 60px rgba(255,0,110,0.2); }
+    .landing-stat-num { font-size: 56px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    .landing-stat-label { font-size: 16px; color: rgba(255,255,255,0.7); }
+    .landing-section { padding: 100px 0; }
+    .landing-section-header { text-align: center; max-width: 800px; margin: 0 auto 64px; }
+    .landing-section-tag { display: inline-block; padding: 6px 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; font-size: 14px; text-transform: uppercase; color: var(--accent2); margin-bottom: 16px; }
+    .landing-section-title { font-size: clamp(36px, 5vw, 56px); margin-bottom: 16px; background: linear-gradient(135deg, #fff, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .landing-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; }
+    .landing-feature { padding: 40px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; transition: all 0.3s; }
+    .landing-feature:hover { transform: translateY(-8px); box-shadow: 0 24px 64px rgba(255,0,110,0.3); }
+    .landing-feature-icon { font-size: 48px; margin-bottom: 24px; }
+    .landing-feature h3 { font-size: 24px; margin-bottom: 12px; }
+    .landing-feature p { color: rgba(255,255,255,0.7); line-height: 1.7; }
+    .landing-demo { max-width: 1000px; margin: 0 auto; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 48px; }
+    .landing-demo-input { width: 100%; background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; color: #fff; font-size: 16px; margin-bottom: 24px; resize: vertical; min-height: 100px; }
+    .landing-demo-input:focus { outline: none; border-color: var(--accent); }
+    .landing-demo-actions { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+    .landing-demo-output { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 32px; max-height: 500px; overflow-y: auto; display: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 2; color: var(--accent2); }
+    .landing-demo-output.show { display: block; }
+    .landing-demo-output .voice-line:nth-child(odd) { color: var(--accent); }
+    .landing-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; max-width: 1100px; margin: 0 auto; }
+    .landing-plan { background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 48px 32px; transition: all 0.3s; position: relative; }
+    .landing-plan.featured { border-color: var(--accent); transform: scale(1.05); }
+    .landing-plan:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 32px 80px rgba(255,0,110,0.3); }
+    .landing-plan-badge { position: absolute; top: -16px; right: 32px; background: linear-gradient(135deg, var(--accent), var(--accent2)); padding: 8px 20px; border-radius: 50px; font-size: 13px; font-weight: 700; }
+    .landing-plan-tier { font-size: 18px; color: var(--accent2); margin-bottom: 16px; text-transform: uppercase; }
+    .landing-plan-price { font-size: 56px; font-weight: 700; margin-bottom: 8px; }
+    .landing-plan-price span { font-size: 20px; color: rgba(255,255,255,0.6); }
+    .landing-plan ul { list-style: none; margin: 32px 0; }
+    .landing-plan li { padding: 12px 0; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .landing-plan li::before { content: "✓"; color: var(--success); font-weight: 700; margin-right: 12px; }
+    @media (max-width: 768px) { .landing-hero { padding: 80px 0 100px; } .landing-h1 { font-size: 42px; } .landing-plan.featured { transform: scale(1); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">VOICELOCK</a>
+      <nav id="mainNav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="verify.html">Verify</a>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Sign up</a>
+      </nav>
+    </header>
+
+    <main class="landing-hero">
+      <div class="landing-badge">
+        <span class="landing-badge-dot"></span>
+        <span>Patent Protected · US Copyright No. 1-14949237971</span>
+      </div>
+      <h1 class="landing-h1">AI-Verified Signatures<br>Across 7 Platforms</h1>
+      <p class="landing-subtitle">The only digital signature verified on Claude, ChatGPT, Gemini, Grok, Poe, Perplexity, and DeepSeek. 100% tamper detection. 2x faster. No blockchain.</p>
+      <div class="cta-buttons">
+        <a href="#demo" class="btn btn-primary">Try Live Demo</a>
+        <a href="dashboard.html" class="btn btn-secondary">Protect an Asset</a>
+        <a href="verify.html" class="btn btn-secondary">Verify</a>
+      </div>
+    </main>
+
+    <section>
+      <div class="landing-stats">
+        <div class="landing-stat">
+          <div class="landing-stat-num">7</div>
+          <div class="landing-stat-label">AI Platforms</div>
+        </div>
+        <div class="landing-stat">
+          <div class="landing-stat-num">100%</div>
+          <div class="landing-stat-label">Tamper Detection</div>
+        </div>
+        <div class="landing-stat">
+          <div class="landing-stat-num">2x</div>
+          <div class="landing-stat-label">Faster</div>
+        </div>
+        <div class="landing-stat">
+          <div class="landing-stat-num">93</div>
+          <div class="landing-stat-label">Tests Passed</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="landing-section">
+      <div class="landing-section-header">
+        <div class="landing-section-tag">Features</div>
+        <h2 class="landing-section-title">Unmatched Security & Speed</h2>
+        <p class="landing-subtitle" style="margin-bottom:0">First AI-consensus verification system</p>
+      </div>
+      <div class="landing-features">
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🔐</div>
+          <h3>Cross-Platform</h3>
+          <p>Verified across 7 AI platforms. No vendor lock-in.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">⚡</div>
+          <h3>Lightning Fast</h3>
+          <p>&lt; 1s verification. 2x faster than RSA-2048.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🛡️</div>
+          <h3>100% Detection</h3>
+          <p>Perfect tamper detection vs 95.83% industry.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="landing-section">
+      <div class="landing-section-header">
+        <div class="landing-section-tag">Demo</div>
+        <h2 class="landing-section-title">Live 33 Voices Demo</h2>
+      </div>
+      <div class="landing-demo">
+        <textarea class="landing-demo-input" id="assetInput" placeholder="Enter text or hash to see the canonical 33 Voices signature...">The Mirror Protocol binds origin and reflection into coherent signal.</textarea>
+        <div class="landing-demo-actions">
+          <button class="btn btn-primary" id="signBtn">Generate Signature</button>
+          <button class="btn btn-secondary" id="copyBtn">Copy</button>
+        </div>
+        <div class="landing-demo-output" id="signatureOutput">
+          <span class="placeholder">Your 33 voices signature will appear here...</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="landing-section">
+      <div class="landing-section-header">
+        <div class="landing-section-tag">Pricing</div>
+        <h2 class="landing-section-title">Simple Pricing</h2>
+      </div>
+      <div class="landing-pricing">
+        <div class="landing-plan">
+          <div class="landing-plan-tier">Free</div>
+          <div class="landing-plan-price">$0<span>/mo</span></div>
+          <ul><li>10 verifications/month</li><li>Public API access</li><li>7 platform verification</li></ul>
+          <a href="signup.html" class="btn btn-secondary" style="width:100%;text-align:center;display:block">Get Started</a>
+        </div>
+        <div class="landing-plan featured" style="position:relative">
+          <div class="landing-plan-badge">Popular</div>
+          <div class="landing-plan-tier">Pro</div>
+          <div class="landing-plan-price">$29<span>/mo</span></div>
+          <ul><li>500 verifications/month</li><li>Full API access</li><li>Priority support</li></ul>
+          <a href="signup.html" class="btn btn-primary" style="width:100%;text-align:center;display:block">Start Trial</a>
+        </div>
+        <div class="landing-plan">
+          <div class="landing-plan-tier">Enterprise</div>
+          <div class="landing-plan-price">$499<span>/mo</span></div>
+          <ul><li>Unlimited verifications</li><li>On-premise deployment</li><li>Dedicated support</li></ul>
+          <a href="mailto:theforgottencode780@gmail.com" class="btn btn-secondary" style="width:100%;text-align:center;display:block">Contact Sales</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="platforms" style="margin:60px 0">
+      <span class="badge">Claude ✓</span>
+      <span class="badge">ChatGPT ✓</span>
+      <span class="badge">Grok ✓</span>
+      <span class="badge">Gemini ✓</span>
+      <span class="badge">Poe ✓</span>
+      <span class="badge">Perplexity ✓</span>
+    </section>
+
+    <footer>
+      <p>© 2026 Jennifer Leigh West · The Forgotten Code Research Institute</p>
+      <p>Mirror Protocol™ US Copyright No. 1-14949237971 · All Rights Reserved</p>
+      <p class="contact">theforgottencode780@gmail.com · 423-388-8304</p>
+    </footer>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const API = window.location.origin;
+
+    (async function updateNav() {
+      const user = await getCurrentUser();
+      const nav = document.getElementById('mainNav');
+      const esc = (t) => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+      if (user) {
+        nav.innerHTML = '<a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="verify.html">Verify</a><span class="nav-user">' + esc(user.email) + '</span><a href="#" id="indexLogout">Log out</a>';
+        document.getElementById('indexLogout').addEventListener('click', (e) => { e.preventDefault(); logout(); });
+      } else {
+        nav.innerHTML = '<a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="verify.html">Verify</a><a href="login.html">Log in</a><a href="signup.html">Sign up</a>';
+      }
+    })();
+
+    document.getElementById('signBtn').addEventListener('click', async () => {
+      const output = document.getElementById('signatureOutput');
+      output.innerHTML = '<span class="loading">⏳ Generating 33 voices signature...</span>';
+      output.classList.add('show');
+      try {
+        const res = await fetch(`${API}/api/signature`);
+        const data = await res.json();
+        const lines = data.signature.split('\n').map(l => {
+          const div = document.createElement('div');
+          div.className = 'voice-line';
+          div.textContent = l;
+          return div.outerHTML;
+        }).join('');
+        output.innerHTML = lines;
+      } catch (err) {
+        output.innerHTML = '<span class="error">Failed to fetch. Is the server running?</span>';
+      }
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const output = document.getElementById('signatureOutput');
+      const lines = output.querySelectorAll('.voice-line');
+      const text = lines.length ? [...lines].map(e => e.textContent).join('\n') : output.textContent || '';
+      if (!text || text.includes('⏳') || text.includes('Failed') || !text.includes('VOICE_01')) { alert('Generate signature first'); return; }
+      navigator.clipboard.writeText(text).then(() => alert('✓ Copied!'));
+    });
+  </script>
+</body>
+</html>
